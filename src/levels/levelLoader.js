@@ -8,8 +8,6 @@ import { level_1 } from './level_1.js';
 import { level_2 } from './level_2.js';
 import { level_3 } from './level_3.js';
 import { level_4 } from './level_4.js';
-import { level_5 } from './level_5.js';
-import { level_6 } from './level_6.js';
 
 const levels = {
   level_0,
@@ -17,8 +15,6 @@ const levels = {
   level_2,
   level_3,
   level_4,
-  level_5,
-  level_6,
 };
 
 const LEVEL_SIZE = 40;

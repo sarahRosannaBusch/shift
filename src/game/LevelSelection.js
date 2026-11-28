@@ -11,6 +11,8 @@ const CONSTELLATION_POINTS = [
   new THREE.Vector3(0.6, 0, 0),
   new THREE.Vector3(1.125, 0, 0),
 ];
+const LEVEL_CONSTELLATION_INDICES = [0, 1, 3, 4, 6];
+const WAYPOINT_INDICES = [2, 5];
 const LINE_DRAW_DURATION = 0.6;
 const SELECTION_GLOW_PERIOD = 2.0;
 const GAME_OVER_PULSE_DURATION = 0.4;
@@ -136,7 +138,7 @@ export class LevelSelection {
       level.dispose();
       throw new Error(`Level ${index} has no complete button`);
     }
-    const position = CONSTELLATION_POINTS[index];
+    const position = CONSTELLATION_POINTS[LEVEL_CONSTELLATION_INDICES[index]];
     levelGroup.updateWorldMatrix(true, true);
 
     const bounds = new THREE.Box3().setFromObject(levelGroup);
@@ -172,7 +174,8 @@ export class LevelSelection {
       (LEVEL_SELECTOR_SIZE * viewHeight) /
       (canvasHeight * Math.max(LEVEL_SELECTOR_BOUNDS.x, LEVEL_SELECTOR_BOUNDS.y));
     const levelRadius = LEVEL_SELECTOR_BOUNDS.length() / 2;
-    return CONSTELLATION_POINTS.map((position, index) => {
+    const levelStars = LEVEL_CONSTELLATION_INDICES.map((pointIndex, index) => {
+      const position = CONSTELLATION_POINTS[pointIndex];
       const geometry = new THREE.SphereGeometry(
         levelRadius * selectorScale * 1.5,
         24,
@@ -193,6 +196,27 @@ export class LevelSelection {
       this.group.add(star);
       return star;
     });
+
+    WAYPOINT_INDICES.forEach((pointIndex) => {
+      const position = CONSTELLATION_POINTS[pointIndex];
+      const geometry = new THREE.SphereGeometry(
+        levelRadius * selectorScale * 0.5,
+        24,
+        16,
+      );
+      const material = new THREE.MeshBasicMaterial({
+        color: '#ffffff',
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.75,
+        depthWrite: false,
+      });
+      const waypoint = new THREE.Mesh(geometry, material);
+      waypoint.position.copy(position);
+      waypoint.position.z += LEVEL_SELECTOR_DEPTH;
+      this.group.add(waypoint);
+    });
+    return levelStars;
   }
 
   updateCursor(event) {
@@ -317,15 +341,48 @@ export class LevelSelection {
       LINE_DRAW_DURATION,
     );
     const progress = this.drawingLineElapsed / LINE_DRAW_DURATION;
-    const start = CONSTELLATION_POINTS[this.drawingLineIndex];
-    const end = CONSTELLATION_POINTS[
-      (this.drawingLineIndex + 1) % CONSTELLATION_POINTS.length
-    ];
-    const endpoint = start.clone().lerp(end, progress);
-    const endpointOffset = this.drawingLineIndex * 6 + 3;
-    this.linePositions[endpointOffset] = endpoint.x;
-    this.linePositions[endpointOffset + 1] = endpoint.y;
-    this.linePositions[endpointOffset + 2] = endpoint.z;
+    const startPointIndex =
+      LEVEL_CONSTELLATION_INDICES[this.drawingLineIndex];
+    const nextLevelIndex = this.drawingLineIndex + 1;
+    const endPointIndex = nextLevelIndex < LEVEL_CONSTELLATION_INDICES.length
+      ? LEVEL_CONSTELLATION_INDICES[nextLevelIndex]
+      : 0;
+    const path = nextLevelIndex < LEVEL_CONSTELLATION_INDICES.length
+      ? (() => {
+          const points = [];
+          for (let pointIndex = startPointIndex;
+            pointIndex <= endPointIndex;
+            pointIndex += 1
+          ) {
+            points.push(pointIndex);
+          }
+          return points;
+        })()
+      : [startPointIndex, endPointIndex];
+    const edgeProgress = progress * (path.length - 1);
+    let highestDrawnEdge = -1;
+    for (let pathIndex = 0; pathIndex < path.length - 1; pathIndex += 1) {
+      const edgeIndex = path[pathIndex];
+      const start = CONSTELLATION_POINTS[path[pathIndex]];
+      const end = CONSTELLATION_POINTS[path[pathIndex + 1]];
+      const segmentProgress = THREE.MathUtils.clamp(
+        edgeProgress - pathIndex,
+        0,
+        1,
+      );
+      const endpoint = start.clone().lerp(end, segmentProgress);
+      const endpointOffset = edgeIndex * 6 + 3;
+      this.linePositions[endpointOffset] = endpoint.x;
+      this.linePositions[endpointOffset + 1] = endpoint.y;
+      this.linePositions[endpointOffset + 2] = endpoint.z;
+      if (segmentProgress > 0) highestDrawnEdge = edgeIndex;
+    }
+    const completedEdgeCount = startPointIndex;
+    const visibleSegmentCount = Math.max(
+      completedEdgeCount,
+      highestDrawnEdge + 1,
+    );
+    this.lines.geometry.setDrawRange(0, visibleSegmentCount * 2);
     this.lines.geometry.attributes.position.needsUpdate = true;
     if (progress === 1) {
       const completedLineIndex = this.drawingLineIndex;
@@ -539,6 +596,7 @@ export class LevelSelection {
         }
         this.gameOverPulseElapsed = 0;
         this.moveGlowToLevel(this.gameOverLevelIndex);
+        soundfx.play('glow');
       }
       return;
     }
@@ -587,7 +645,8 @@ export class LevelSelection {
   }
 
   moveGlowToLevel(levelIndex, glow = this.selectionGlow) {
-    const position = CONSTELLATION_POINTS[levelIndex];
+    const position =
+      CONSTELLATION_POINTS[LEVEL_CONSTELLATION_INDICES[levelIndex]];
     glow.position.copy(position);
     glow.position.z -= 0.01;
   }
@@ -597,14 +656,18 @@ export class LevelSelection {
     this.gameOverPulseElapsed = 0;
     this.selectionGlow.visible = true;
     this.moveGlowToLevel(this.gameOverLevelIndex);
+    soundfx.play('glow');
   }
 
   startGameOverConstellationGlow() {
-    const positions = CONSTELLATION_POINTS.flatMap((point) => [
-      point.x,
-      point.y,
-      point.z - 0.01,
-    ]);
+    const positions = LEVEL_CONSTELLATION_INDICES.flatMap((pointIndex) => {
+      const point = CONSTELLATION_POINTS[pointIndex];
+      return [
+        point.x,
+        point.y,
+        point.z - 0.01,
+      ];
+    });
     this.selectionGlow.position.set(0, 0, 0);
     this.selectionGlow.geometry.setAttribute(
       'position',
@@ -621,21 +684,26 @@ export class LevelSelection {
 
     this.drawingLineIndex = this.unlockedLevelIndex;
     this.drawingLineElapsed = 0;
-    const start = CONSTELLATION_POINTS[this.drawingLineIndex];
-    const endpointOffset = this.drawingLineIndex * 6 + 3;
+    const startPointIndex =
+      LEVEL_CONSTELLATION_INDICES[this.drawingLineIndex];
+    const start = CONSTELLATION_POINTS[startPointIndex];
+    const endpointOffset = startPointIndex * 6 + 3;
     this.linePositions[endpointOffset] = start.x;
     this.linePositions[endpointOffset + 1] = start.y;
     this.linePositions[endpointOffset + 2] = start.z;
     this.lines.geometry.attributes.position.needsUpdate = true;
+    this.lines.geometry.setDrawRange(0, startPointIndex * 2);
     this.selectionGlow.visible = false;
     if (this.unlockedLevelIndex < this.levelStars.length - 1) {
       this.unlockedLevelIndex += 1;
       this.selectedLevelIndex = this.unlockedLevelIndex;
-      this.lines.geometry.setDrawRange(0, this.unlockedLevelIndex * 2);
     } else {
       this.isGlowActive = false;
       this.selectionGlow.visible = false;
-      this.lines.geometry.setDrawRange(0, this.levelStars.length * 2);
+      this.lines.geometry.setDrawRange(
+        0,
+        startPointIndex * 2,
+      );
     }
   }
 

@@ -1,8 +1,8 @@
 export const level_4 = {
-  spawn: { x: 19.5, y: 21, z: 0 },
+  spawn: { x: 0, y: 35.5, z: 0 },
   shiftButtons: [
-    { left: 19, bottom: 26.25, action: 'shift' },
-    { left: 19, bottom: 0, action: 'complete' },
+    { left: 19, bottom: 9, action: 'shift' },
+    { left: 36, bottom: 35, action: 'complete' },
   ],
   platforms: [
     // outer box
@@ -11,41 +11,82 @@ export const level_4 = {
     { left: -1, top: 0, length: 40, angle: Math.PI / 2 },
     { left: 38.75, top: 0, length: 40, angle: Math.PI / 2 },
 
-    // middle platforms
-    { left: -1, top: 20, length: 16 },
-    { left: 15, top: 20, length: 3, color: '#131313' },
-    { left: 18, top: 20, length: 3 }, //player starts here
-    { left: 21, top: 20, length: 3, color: '#131313' },
-    { left: 24, top: 20, length: 3 },
-    { left: 27, top: 20, length: 3, width: 0.1, z: -1.24, },
-    { left: 30, top: 20, length: 9 },
+    // platforms from top
+    { left: -1, top: 35, length: 5 },
+    { left: 34, top: 35, length: 5 },
 
-    // right steps
-    { left: 27, top: 20, length: 1, angle: Math.PI / 2, color: '#131313' },
-    { left: 27, top: 21.25, length: 3 },
-    { left: 30, top: 21.25, length: 1, angle: Math.PI / 2, color: '#131313' },
-    { left: 30, top: 22.5, length: 3 },
-    { left: 33, top: 22.5, length: 1, angle: Math.PI / 2, color: '#131313' },
-    { left: 33, top: 23.75, length: 3 },
-    { left: 36, top: 25, length: 3 },
+    { left: 27.5, top: 36.25, length: 9, color: '#131313', angle: -Math.PI / 8 },
 
-    // hops to shift button
-    { left: 31, top: 26.25, length: 3 },
-    { left: 27, top: 26.25, length: 2 },
-    { left: 24, top: 26.25, length: 1 },
-    { left: 17, top: 26.25, length: 5 }, // shift button's here
-    { left: 14, top: 26.25, length: 1 },
-    { left: 10, top: 26.25, length: 2 },
-    { left: 5, top: 26.25, length: 3 },
+    { left: -1, top: 33, length: 13 },
+    { left: 12, top: 33, length: 17, width: 0.1, z: -1.24 },
 
-    // left steps
-    { left: 11.75, top: 20, length: 1, angle: Math.PI / 2, color: '#131313' },
-    { left: 9, top: 21.25, length: 3 },
-    { left: 8.75, top: 21.25, length: 1, angle: Math.PI / 2, color: '#131313' },
-    { left: 6, top: 22.5, length: 3 },
-    { left: 5.75, top: 22.5, length: 1, angle: Math.PI / 2, color: '#131313' },
-    { left: 3, top: 23.75, length: 3 },
-    { left: 2.75, top: 23.75, length: 1, angle: Math.PI / 2, color: '#131313' },
-    { left: -1, top: 25, length: 4 },
+    { left: 36, top: 31.25, length: 2.75, color: '#131313' },
+
+    { left: 9, top: 31, length: 6 },
+    { left: 15, top: 31, length: 24, width: 0.1, z: -1.24 },
+
+    { left: -1, top: 29, length: 19 },
+    { left: 18, top: 29, length: 11, width: 0.1, z: -1.24 },
+
+    { left: 27, top: 27.25, length: 9, color: '#131313', angle: Math.PI / 8 },
+
+    { left: 9, top: 27, length: 12 },
+    { left: 21, top: 27, length: 8, width: 0.1, z: -1.24 },
+
+    { left: 23, top: 26.5, length: 2, color: '#131313' },
+    { left: 27, top: 25.25, length: 2, color: '#131313' },
+
+    { left: -1, top: 25, length: 25 },
+    { left: 24, top: 25, length: 5, width: 0.1, z: -1.24 },
+
+    { left: 31, top: 24.25, length: 2, color: '#131313' },
+    { left: 35, top: 23.25, length: 2, color: '#131313' },
+
+    { left: 9, top: 23, length: 18 },
+    { left: 27, top: 23, length: 12, width: 0.1, z: -1.24 },
+
+    { left: 31, top: 22.25, length: 2, color: '#131313' },
+
+    { left: -1, top: 21, length: 30 }, //center
+
+    { left: 31, top: 20.25, length: 7.75, color: '#131313' },
+
+    { left: 9, top: 19, length: 9 },
+    { left: 18, top: 19, length: 9, width: 0.1, z: -1.24 },
+    { left: 27, top: 19, length: 12 },
+
+    { left: 23, top: 18.5, length: 2, color: '#131313' },
+    { left: 20, top: 17.25, length: 2, color: '#131313' },
+
+    { left: -1, top: 17, length: 16 },
+    { left: 15, top: 17, length: 9, width: 0.1, z: -1.24 },
+    { left: 24, top: 17, length: 6 },
+
+    { left: 17, top: 16.25, length: 2, color: '#131313' },
+
+    { left: 9, top: 15, length: 9 },
+    { left: 18, top: 15, length: 3, width: 0.1, z: -1.24 },
+    { left: 21, top: 15, length: 18 },
+
+    { left: -1, top: 14.25, length: 8, color: '#131313' },
+
+    { left: -1, top: 13, length: 10 },
+    { left: 9, top: 13, length: 9, width: 0.1, z: -1.24 },
+    { left: 18, top: 13, length: 11 },
+
+    { left: 11, top: 12.25, length: 2, color: '#131313' },
+
+    { left: 9, top: 11, length: 3 },
+    { left: 12, top: 11, length: 3, width: 0.1, z: -1.24 },
+    { left: 15, top: 11, length: 24 },
+
+    { left: -1, top: 10.25, length: 8, color: '#131313' },
+
+    { left: -1, top: 9, length: 30 },    
+    { left: 29, top: 9, length: 9.75, color: '#131313'},
+    
+    { left: 9, top: 7, length: 30 },
+    { left: -1, top: 5, length: 30 },
+    { left: 9, top: 3, length: 30 },
   ],
 };
