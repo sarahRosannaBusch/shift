@@ -17,7 +17,7 @@ export class Platform {
   }) {
     const size = new THREE.Vector3(length, thickness, width);
     this.size = size;
-    const litMaterial = new THREE.MeshStandardMaterial({ color, roughness: 0.55 });
+    const litMaterial = new THREE.MeshNormalMaterial();
     const unlitMaterial = new THREE.MeshBasicMaterial({ color });
     const materials = [
       litMaterial, // right
