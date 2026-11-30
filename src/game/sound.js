@@ -3,6 +3,40 @@ import { ZZFX, zzfx } from 'zzfx';
 let fv = 1; // fx volume
 let mv = 1; // music volume
 let major = true;
+let pageHasFocus = document.hasFocus() && !document.hidden;
+const activeSounds = new Set();
+
+function playZzfx(...parameters) {
+  if (!pageHasFocus) return;
+
+  const source = zzfx(...parameters);
+  activeSounds.add(source);
+  source.addEventListener('ended', () => activeSounds.delete(source), {
+    once: true,
+  });
+}
+
+function updateAudioFocus() {
+  const isFocused = document.hasFocus() && !document.hidden;
+  if (isFocused === pageHasFocus) return;
+
+  pageHasFocus = isFocused;
+  if (pageHasFocus) {
+    if (navigator.userActivation.hasBeenActive) {
+      ZZFX.audioContext.resume();
+    }
+  } else {
+    for (const source of activeSounds) {
+      source.stop();
+    }
+    activeSounds.clear();
+    ZZFX.audioContext.suspend();
+  }
+}
+
+window.addEventListener('blur', updateAudioFocus);
+window.addEventListener('focus', updateAudioFocus);
+document.addEventListener('visibilitychange', updateAudioFocus);
 
 export const soundfx = {
   // master volume
@@ -23,26 +57,30 @@ export const soundfx = {
 
   play(soundName, lvlIdx) {
     this.levelIdx = lvlIdx;
-    if (navigator.userActivation.hasBeenActive && this[soundName]) {
+    if (
+      pageHasFocus &&
+      navigator.userActivation.hasBeenActive &&
+      this[soundName]
+    ) {
       this[soundName]();
     }
   },
 
   glow() {
     let v = fv * Math.random() * 0.5 + 0.25;
-    zzfx(v,0,262.63,.28,.1,.9,1,5.9,0,0,0,0,0,.1,0,.1,.1,.35,.12,0,-1017); // Glow
+    playZzfx(v,0,262.63,.28,.1,.9,1,5.9,0,0,0,0,0,.1,0,.1,.1,.35,.12,0,-1017); // Glow
   },
   bump() {
-    zzfx(fv,.05,220,0,0,.1,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0); // Bump
+    playZzfx(fv,.05,220,0,0,.1,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0); // Bump
   },
   jump() {
-    zzfx(fv,.05,200,.01,.02,.08,0,1.3,4,171,0,0,0,0,0,0,0,.7,.03,0,-1407); // Jump
+    playZzfx(fv,.05,200,.01,.02,.08,0,1.3,4,171,0,0,0,0,0,0,0,.7,.03,0,-1407); // Jump
   },
   shift() {
-    zzfx(10*fv,.05,233,.5,.5,1,1,3.7,0,-381,0,0,0,0,0,.2,0,.55,.5,0,-609); // Shift
+    playZzfx(10*fv,.05,233,.5,.5,1,1,3.7,0,-381,0,0,0,0,0,.2,0,.55,.5,0,-609); // Shift
   },
   powerup() {
-    zzfx(fv,.05,156,.22,.51,.49,0,1.9,0,0,0,0,0,.3,0,0,.05,.85,.19,.01,-1208); // Powerup 64 - Mutation 2
+    playZzfx(fv,.05,156,.22,.51,.49,0,1.9,0,0,0,0,0,.3,0,0,.05,.85,.19,.01,-1208); // Powerup 64 - Mutation 2
   },
 
   // Music
@@ -112,11 +150,13 @@ export const soundfx = {
 
     this.stopTune(); // just in case
     this.tempo = setInterval(() => {
+      if (!pageHasFocus) return;
+
       const baseNotes = this.major ? major[lvlIdx] : minor[lvlIdx];
       const notes = transpose(baseNotes, key);
       //console.log(this.major);
 
-      zzfx(mv,0,notes[i],.05,.47,.44,0,1.3,0,0,0,0,0,0,0,0,0,.56,.04,0,0); // Note
+      playZzfx(mv,0,notes[i],.05,.47,.44,0,1.3,0,0,0,0,0,0,0,0,0,.56,.04,0,0); // Note
       
       i++;
       if (i >= notes.length) {
