@@ -4,36 +4,59 @@ let fv = 1; // fx volume
 let mv = 1; // music volume
 let major = true;
 let pageHasFocus = document.hasFocus() && !document.hidden;
+let hasUserInteracted = false;
 const activeSounds = new Set();
+
+function resumeAudioContext() {
+  if (ZZFX.audioContext.state === 'running') return;
+
+  ZZFX.audioContext.resume().catch((error) => {
+    console.error('Unable to resume game audio', error);
+  });
+}
 
 function playZzfx(...parameters) {
   if (!pageHasFocus) return;
 
   const source = zzfx(...parameters);
   activeSounds.add(source);
-  source.addEventListener('ended', () => activeSounds.delete(source), {
-    once: true,
-  });
+  source.onended = () => activeSounds.delete(source);
 }
 
-function updateAudioFocus() {
-  const isFocused = document.hasFocus() && !document.hidden;
+function unlockAudio(event) {
+  if (!event.isTrusted) return;
+
+  hasUserInteracted = true;
+  if (!document.hidden) {
+    setPageFocus(true);
+    resumeAudioContext();
+  }
+}
+
+function setPageFocus(isFocused) {
   if (isFocused === pageHasFocus) return;
 
   pageHasFocus = isFocused;
-  if (pageHasFocus) {
-    if (navigator.userActivation.hasBeenActive) {
-      ZZFX.audioContext.resume();
-    }
-  } else {
+  if (!pageHasFocus) {
     for (const source of activeSounds) {
       source.stop();
     }
     activeSounds.clear();
-    ZZFX.audioContext.suspend();
   }
 }
 
+function updateAudioFocus(event) {
+  if (event.type === 'blur' || document.hidden) {
+    setPageFocus(false);
+  } else if (event.type === 'focus' || document.hasFocus()) {
+    setPageFocus(true);
+  }
+}
+
+window.addEventListener('pointerdown', unlockAudio, true);
+window.addEventListener('click', unlockAudio, true);
+window.addEventListener('touchend', unlockAudio, true);
+window.addEventListener('keydown', unlockAudio, true);
 window.addEventListener('blur', updateAudioFocus);
 window.addEventListener('focus', updateAudioFocus);
 document.addEventListener('visibilitychange', updateAudioFocus);
@@ -59,7 +82,7 @@ export const soundfx = {
     this.levelIdx = lvlIdx;
     if (
       pageHasFocus &&
-      navigator.userActivation.hasBeenActive &&
+      hasUserInteracted &&
       this[soundName]
     ) {
       this[soundName]();

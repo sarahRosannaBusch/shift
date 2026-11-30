@@ -65,6 +65,11 @@ export class GameSession {
 
   update(delta) {
     if (!this.player) return false;
+    if (!document.hasFocus() || document.hidden) {
+      this.accumulator = 0;
+      return true;
+    }
+
     const frameDelta = Math.min(delta, 0.1);
     this.accumulator += frameDelta;
 

@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "build:standalone": "vite build --config vite.standalone.config.js",
+    "build": "vite build && node scripts/package-standard.js",
+    "build:standalone": "vite build --config vite.standalone.config.js && node scripts/rename-standalone.js",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -15,6 +15,7 @@
     "zzfx": "^1.4.0"
   },
   "devDependencies": {
+    "fflate": "^0.8.3",
     "vite": "^6.4.5",
     "vite-plugin-singlefile": "^2.3.4"
   }
