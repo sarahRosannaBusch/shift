@@ -24,11 +24,17 @@ export class CameraController {
 
     this.handleResize = () => this.resize();
     window.addEventListener('resize', this.handleResize);
+    this.resizeObserver = new ResizeObserver(([entry]) => {
+      this.resize(entry.contentRect.width, entry.contentRect.height);
+    });
+    this.resizeObserver.observe(this.container);
     this.resize();
   }
 
-  resize() {
-    const { width, height } = this.container.getBoundingClientRect();
+  resize(
+    width = this.container.clientWidth,
+    height = this.container.clientHeight,
+  ) {
     if (!width || !height) return;
 
     const camerDistance = 2.5; // 2.5 for real, adjust for testing only

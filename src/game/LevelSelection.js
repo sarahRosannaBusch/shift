@@ -18,6 +18,7 @@ const SELECTION_GLOW_PERIOD = 2.0;
 const GAME_OVER_PULSE_DURATION = 0.4;
 const LEVEL_SELECTOR_DEPTH = 0.1;
 const LEVEL_SELECTOR_SIZE = 5;
+const LEVEL_STAR_RADIUS = 0.05;
 const LEVEL_APPROACH_DURATION = 2.35;
 const PLAYER_FOCUS_DURATION = 1.8;
 const LEVEL_SELECTOR_BOUNDS = new THREE.Vector3(40, 40.25, 2.75);
@@ -168,16 +169,10 @@ export class LevelSelection {
   }
 
   createLevelStars() {
-    const viewHeight = (this.camera.top - this.camera.bottom) / this.camera.zoom;
-    const canvasHeight = this.domElement.height || this.domElement.clientHeight;
-    const selectorScale =
-      (LEVEL_SELECTOR_SIZE * viewHeight) /
-      (canvasHeight * Math.max(LEVEL_SELECTOR_BOUNDS.x, LEVEL_SELECTOR_BOUNDS.y));
-    const levelRadius = LEVEL_SELECTOR_BOUNDS.length() / 2;
     const levelStars = LEVEL_CONSTELLATION_INDICES.map((pointIndex, index) => {
       const position = CONSTELLATION_POINTS[pointIndex];
       const geometry = new THREE.SphereGeometry(
-        levelRadius * selectorScale * 1.5,
+        LEVEL_STAR_RADIUS,
         24,
         16,
       );
@@ -200,7 +195,7 @@ export class LevelSelection {
     WAYPOINT_INDICES.forEach((pointIndex) => {
       const position = CONSTELLATION_POINTS[pointIndex];
       const geometry = new THREE.SphereGeometry(
-        levelRadius * selectorScale * 0.5,
+        LEVEL_STAR_RADIUS / 3,
         24,
         16,
       );
